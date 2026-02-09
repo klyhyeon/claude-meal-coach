@@ -1,0 +1,7 @@
+export const Config = {
+  SUPABASE_URL: process.env.EXPO_PUBLIC_SUPABASE_URL || '',
+  SUPABASE_ANON_KEY: process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY || '',
+  IMAGE_MAX_WIDTH: 1024,
+  IMAGE_QUALITY: 0.7,
+  AI_COACH_NAME: 'AI 코치',
+};
