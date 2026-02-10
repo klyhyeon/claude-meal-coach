@@ -20,7 +20,9 @@ import { InBodyForm } from '@/components/inbody/InBodyForm';
 export default function InBodyScreen() {
   const insets = useSafeAreaInsets();
   const { user } = useAuth();
-  const { entries, loading, addEntry, deleteEntry } = useInBody(user?.id);
+  const { entries: rawEntries, loading, addEntry, deleteEntry } = useInBody(user?.id);
+  // 리스트: 오래된 순 → 최신순 (차트와 동일한 순서)
+  const listEntries = [...rawEntries].reverse();
   const [showForm, setShowForm] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
@@ -66,9 +68,9 @@ export default function InBodyScreen() {
         />
       ) : (
         <FlatList
-          data={entries}
+          data={listEntries}
           keyExtractor={(item) => item.id}
-          ListHeaderComponent={<InBodyChart entries={entries} />}
+          ListHeaderComponent={<InBodyChart entries={rawEntries} />}
           renderItem={({ item }) => (
             <InBodyCard entry={item} onDelete={deleteEntry} />
           )}
@@ -109,7 +111,7 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     fontSize: 17,
-    fontWeight: '600',
+    fontFamily: 'NotoSansKR_600SemiBold',
     color: Colors.headerText,
   },
   listContent: {
@@ -125,12 +127,13 @@ const styles = StyleSheet.create({
   },
   emptyTitle: {
     fontSize: 18,
-    fontWeight: '600',
+    fontFamily: 'NotoSansKR_600SemiBold',
     color: Colors.text,
     marginBottom: 8,
   },
   emptyText: {
     fontSize: 14,
+    fontFamily: 'NotoSansKR_400Regular',
     color: Colors.textSecondary,
     textAlign: 'center',
     lineHeight: 20,

@@ -196,7 +196,7 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     fontSize: 17,
-    fontWeight: '600',
+    fontFamily: 'NotoSansKR_600SemiBold',
     color: Colors.headerText,
   },
   content: {
@@ -212,6 +212,7 @@ const styles = StyleSheet.create({
   },
   email: {
     fontSize: 14,
+    fontFamily: 'NotoSansKR_400Regular',
     color: Colors.textSecondary,
   },
   field: {
@@ -219,6 +220,7 @@ const styles = StyleSheet.create({
   },
   label: {
     fontSize: 13,
+    fontFamily: 'NotoSansKR_400Regular',
     color: Colors.textSecondary,
     marginBottom: 6,
   },
@@ -228,6 +230,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 12,
     fontSize: 16,
+    fontFamily: 'NotoSansKR_400Regular',
     color: Colors.text,
     borderWidth: 1,
     borderColor: Colors.border,
@@ -245,7 +248,7 @@ const styles = StyleSheet.create({
   saveText: {
     color: '#fff',
     fontSize: 16,
-    fontWeight: '600',
+    fontFamily: 'NotoSansKR_600SemiBold',
   },
   logoutButton: {
     marginTop: 24,
@@ -255,5 +258,6 @@ const styles = StyleSheet.create({
   logoutText: {
     color: Colors.error,
     fontSize: 15,
+    fontFamily: 'NotoSansKR_400Regular',
   },
 });

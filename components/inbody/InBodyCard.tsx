@@ -1,4 +1,4 @@
-import { View, Text, StyleSheet, TouchableOpacity, Alert } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, Alert, Platform } from 'react-native';
 import { Colors } from '@/constants/Colors';
 import { InBodyEntry } from '@/types/inbody';
 import { format } from 'date-fns';
@@ -20,14 +20,21 @@ function Metric({ label, value, unit }: { label: string; value: number | null; u
 }
 
 export function InBodyCard({ entry, onDelete }: Props) {
-  const dateStr = format(new Date(entry.measured_date), 'M월 d일 (EEEE)', { locale: ko });
-  const timeStr = format(new Date(entry.created_at), 'HH:mm');
+  const localDate = new Date(entry.created_at);
+  const dateStr = format(localDate, 'M월 d일 (EEEE)', { locale: ko });
+  const timeStr = format(localDate, 'HH:mm');
 
   const handleDelete = () => {
-    Alert.alert('삭제', '이 기록을 삭제할까요?', [
-      { text: '취소', style: 'cancel' },
-      { text: '삭제', style: 'destructive', onPress: () => onDelete?.(entry.id) },
-    ]);
+    if (Platform.OS === 'web') {
+      if (window.confirm('이 기록을 삭제할까요?')) {
+        onDelete?.(entry.id);
+      }
+    } else {
+      Alert.alert('삭제', '이 기록을 삭제할까요?', [
+        { text: '취소', style: 'cancel' },
+        { text: '삭제', style: 'destructive', onPress: () => onDelete?.(entry.id) },
+      ]);
+    }
   };
 
   return (
@@ -71,16 +78,18 @@ const styles = StyleSheet.create({
   },
   date: {
     fontSize: 15,
-    fontWeight: '600',
+    fontFamily: 'NotoSansKR_600SemiBold',
     color: Colors.text,
   },
   time: {
     fontSize: 12,
+    fontFamily: 'NotoSansKR_400Regular',
     color: Colors.textMuted,
     marginTop: 1,
   },
   deleteText: {
     fontSize: 13,
+    fontFamily: 'NotoSansKR_400Regular',
     color: Colors.error,
   },
   metricsRow: {
@@ -94,11 +103,12 @@ const styles = StyleSheet.create({
   },
   metricValue: {
     fontSize: 16,
-    fontWeight: '700',
+    fontFamily: 'NotoSansKR_700Bold',
     color: Colors.text,
   },
   metricLabel: {
     fontSize: 11,
+    fontFamily: 'NotoSansKR_400Regular',
     color: Colors.textMuted,
     marginTop: 2,
   },

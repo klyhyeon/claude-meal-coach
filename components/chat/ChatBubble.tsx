@@ -151,7 +151,7 @@ const styles = StyleSheet.create({
   },
   coachName: {
     fontSize: 12,
-    fontWeight: '600',
+    fontFamily: 'NotoSansKR_600SemiBold',
     color: Colors.textSecondary,
     marginBottom: 4,
   },
@@ -193,6 +193,7 @@ const styles = StyleSheet.create({
   },
   text: {
     fontSize: 15,
+    fontFamily: 'NotoSansKR_400Regular',
     lineHeight: 22,
   },
   userText: {
@@ -203,6 +204,7 @@ const styles = StyleSheet.create({
   },
   time: {
     fontSize: 11,
+    fontFamily: 'NotoSansKR_400Regular',
     color: Colors.textMuted,
     marginTop: 2,
   },

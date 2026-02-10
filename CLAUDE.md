@@ -37,8 +37,12 @@ npm run android      # Android 에뮬레이터
 npm run web          # 웹 브라우저
 
 # Supabase Edge Function
-supabase functions deploy analyze-meal
+supabase functions deploy analyze-meal --no-verify-jwt
 supabase functions serve analyze-meal --env-file supabase/.env.local
+
+# EAS Build
+eas build --platform android --profile preview   # Android APK
+eas build --platform ios --profile preview        # iOS (Apple Developer 계정 필요)
 ```
 
 ## Environment Variables
@@ -56,6 +60,29 @@ supabase functions serve analyze-meal --env-file supabase/.env.local
 - **이미지 처리**: 클라이언트에서 1024px/70% JPEG 압축 후 Supabase Storage 업로드. Edge Function에서 다시 다운로드하여 base64 인코딩 후 Claude Vision에 전달
 - **인증**: Supabase Auth (이메일+비번). RLS로 DB/Storage 보안. Edge Function에서 JWT 검증
 - **AI 응답**: 구조화된 JSON (칼로리, 영양소, 점수, 장점, 개선점 등) → ChatFeedbackCard로 렌더링
+
+## Gotchas & 주의사항
+
+### Edge Function 배포
+- **`--no-verify-jwt` 필수**: Supabase Edge Function은 기본적으로 ES256 JWT를 기대하지만, `supabase-js` 클라이언트는 HS256 토큰을 보냄. 알고리즘 불일치로 인증 실패하므로 `--no-verify-jwt`로 배포하고 함수 내부에서 자체 JWT 검증 수행
+
+### 폰트 시스템
+- `@expo-google-fonts/noto-sans-kr` 사용
+- `_layout.tsx`에서 400/500/600/700 로드
+- `fontWeight` 대신 `fontFamily`로 직접 지정:
+  - `NotoSansKR_400Regular`, `NotoSansKR_500Medium`, `NotoSansKR_600SemiBold`, `NotoSansKR_700Bold`
+
+### Web 플랫폼
+- `Alert.alert` 콜백이 웹에서 동작 안함 → `Platform.OS === 'web'` 체크 후 `window.confirm` 사용
+- ChatInput: Enter=전송, Shift+Enter=줄바꿈 (`onKeyPress`로 처리)
+
+### InBody 날짜 처리
+- `measured_date`(DATE 타입)는 UTC 기준이라 한국 시간 기준으로 날짜가 밀림
+- 표시에는 `created_at`(TIMESTAMPTZ) 사용, 정렬도 `created_at DESC` 단일 기준
+
+### 에러 핸들링
+- `supabase.functions.invoke` 실패 시 `data`가 null, 실제 에러는 `error.context`에 있음
+- 에러 메시지는 한국어로 사용자 친화적으로 표시
 
 ## Edge Function 로그 확인
 

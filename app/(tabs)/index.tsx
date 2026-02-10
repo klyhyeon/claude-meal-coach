@@ -158,11 +158,12 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     fontSize: 16,
-    fontWeight: '700',
+    fontFamily: 'NotoSansKR_700Bold',
     color: Colors.headerText,
   },
   headerSubtitle: {
     fontSize: 12,
+    fontFamily: 'NotoSansKR_400Regular',
     color: Colors.textMuted,
     marginTop: 1,
   },
@@ -180,7 +181,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(0,0,0,0.08)',
     color: Colors.textSecondary,
     fontSize: 12,
-    fontWeight: '500',
+    fontFamily: 'NotoSansKR_500Medium',
     paddingHorizontal: 12,
     paddingVertical: 4,
     borderRadius: 10,
@@ -203,12 +204,13 @@ const styles = StyleSheet.create({
   },
   emptyTitle: {
     fontSize: 20,
-    fontWeight: '700',
+    fontFamily: 'NotoSansKR_700Bold',
     color: Colors.text,
     marginBottom: 8,
   },
   emptyText: {
     fontSize: 15,
+    fontFamily: 'NotoSansKR_400Regular',
     color: Colors.textSecondary,
     textAlign: 'center',
     lineHeight: 22,

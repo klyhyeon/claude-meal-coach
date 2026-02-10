@@ -6,7 +6,6 @@ export async function getInBodyEntries(userId: string): Promise<InBodyEntry[]> {
     .from('inbody_entries')
     .select('*')
     .eq('user_id', userId)
-    .order('measured_date', { ascending: false })
     .order('created_at', { ascending: false });
 
   if (error) throw error;

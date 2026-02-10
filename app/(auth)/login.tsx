@@ -98,12 +98,13 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: 32,
-    fontWeight: '700',
+    fontFamily: 'NotoSansKR_700Bold',
     color: Colors.text,
     marginBottom: 4,
   },
   subtitle: {
     fontSize: 16,
+    fontFamily: 'NotoSansKR_400Regular',
     color: Colors.textSecondary,
     marginBottom: 48,
   },
@@ -116,6 +117,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 14,
     fontSize: 16,
+    fontFamily: 'NotoSansKR_400Regular',
     color: Colors.text,
     marginBottom: 12,
     borderWidth: 1,
@@ -134,6 +136,6 @@ const styles = StyleSheet.create({
   buttonText: {
     color: '#fff',
     fontSize: 16,
-    fontWeight: '600',
+    fontFamily: 'NotoSansKR_600SemiBold',
   },
 });

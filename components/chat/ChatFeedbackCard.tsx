@@ -135,7 +135,7 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     fontSize: 15,
-    fontWeight: '700',
+    fontFamily: 'NotoSansKR_700Bold',
     color: Colors.text,
   },
   scoreBadge: {
@@ -151,10 +151,11 @@ const styles = StyleSheet.create({
   },
   scoreText: {
     fontSize: 14,
-    fontWeight: '700',
+    fontFamily: 'NotoSansKR_700Bold',
   },
   message: {
     fontSize: 14,
+    fontFamily: 'NotoSansKR_400Regular',
     lineHeight: 21,
     color: Colors.text,
     marginBottom: 12,
@@ -174,11 +175,12 @@ const styles = StyleSheet.create({
   },
   calorieLabel: {
     fontSize: 13,
+    fontFamily: 'NotoSansKR_400Regular',
     color: Colors.textSecondary,
   },
   calorieValue: {
     fontSize: 18,
-    fontWeight: '700',
+    fontFamily: 'NotoSansKR_700Bold',
     color: Colors.text,
   },
   nutritionSection: {
@@ -200,6 +202,7 @@ const styles = StyleSheet.create({
   pointText: {
     flex: 1,
     fontSize: 13,
+    fontFamily: 'NotoSansKR_400Regular',
     lineHeight: 20,
     color: Colors.text,
   },
@@ -220,7 +223,7 @@ const styles = StyleSheet.create({
   },
   foodTagText: {
     fontSize: 12,
-    fontWeight: '500',
+    fontFamily: 'NotoSansKR_500Medium',
     color: Colors.primaryDark,
   },
 });
@@ -235,7 +238,7 @@ const barStyles = StyleSheet.create({
     width: 56,
     fontSize: 12,
     color: Colors.textSecondary,
-    fontWeight: '500',
+    fontFamily: 'NotoSansKR_500Medium',
   },
   track: {
     flex: 1,
@@ -254,6 +257,6 @@ const barStyles = StyleSheet.create({
     fontSize: 12,
     color: Colors.textSecondary,
     textAlign: 'right',
-    fontWeight: '500',
+    fontFamily: 'NotoSansKR_500Medium',
   },
 });

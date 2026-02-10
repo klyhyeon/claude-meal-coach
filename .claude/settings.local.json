@@ -8,7 +8,12 @@
       "Bash(supabase functions logs:*)",
       "Bash(supabase functions list:*)",
       "Bash(supabase:*)",
-      "Bash(curl:*)"
+      "Bash(curl:*)",
+      "Bash(npx expo install:*)",
+      "Bash(ls:*)",
+      "Bash(npx tsc:*)",
+      "Bash(eas:*)",
+      "Bash(npm install:*)"
     ]
   }
 }
