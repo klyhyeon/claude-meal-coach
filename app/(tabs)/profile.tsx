@@ -7,6 +7,7 @@ import {
   StyleSheet,
   Alert,
   ActivityIndicator,
+  Platform,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Colors } from '@/constants/Colors';
@@ -77,10 +78,16 @@ export default function ProfileScreen() {
   };
 
   const handleSignOut = () => {
-    Alert.alert('로그아웃', '정말 로그아웃할까요?', [
-      { text: '취소', style: 'cancel' },
-      { text: '로그아웃', style: 'destructive', onPress: signOut },
-    ]);
+    if (Platform.OS === 'web') {
+      if (window.confirm('정말 로그아웃할까요?')) {
+        signOut();
+      }
+    } else {
+      Alert.alert('로그아웃', '정말 로그아웃할까요?', [
+        { text: '취소', style: 'cancel' },
+        { text: '로그아웃', style: 'destructive', onPress: signOut },
+      ]);
+    }
   };
 
   if (loading) {

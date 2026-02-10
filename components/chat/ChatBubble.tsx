@@ -1,4 +1,16 @@
-import { View, Text, StyleSheet, Image, Dimensions } from 'react-native';
+import { useState, useEffect } from 'react';
+import {
+  View,
+  Text,
+  StyleSheet,
+  Image,
+  Dimensions,
+  ActivityIndicator,
+  TouchableOpacity,
+  Modal,
+  StatusBar,
+} from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { Colors } from '@/constants/Colors';
 import { ChatMessage } from '@/types/chat';
 import { formatChatTime } from '@/utils/date';
@@ -7,7 +19,36 @@ import { ChatFeedbackCard } from './ChatFeedbackCard';
 import { Config } from '@/constants/Config';
 
 const SCREEN_WIDTH = Dimensions.get('window').width;
+const SCREEN_HEIGHT = Dimensions.get('window').height;
 const MAX_BUBBLE_WIDTH = SCREEN_WIDTH * 0.72;
+const PHOTO_WIDTH = SCREEN_WIDTH * 0.5;
+const PHOTO_HEIGHT = PHOTO_WIDTH * 1.3;
+
+function MealPhoto({ path, onPress }: { path: string; onPress: (uri: string) => void }) {
+  const [uri, setUri] = useState<string | null>(null);
+
+  useEffect(() => {
+    getMealPhotoUrl(path).then(setUri).catch(() => setUri(null));
+  }, [path]);
+
+  if (!uri) {
+    return (
+      <View style={[styles.photo, styles.photoPlaceholder]}>
+        <ActivityIndicator size="small" color={Colors.textMuted} />
+      </View>
+    );
+  }
+
+  return (
+    <TouchableOpacity activeOpacity={0.85} onPress={() => onPress(uri)}>
+      <Image
+        source={{ uri }}
+        style={styles.photo}
+        resizeMode="cover"
+      />
+    </TouchableOpacity>
+  );
+}
 
 interface Props {
   message: ChatMessage;
@@ -16,6 +57,7 @@ interface Props {
 export function ChatBubble({ message }: Props) {
   const isUser = message.role === 'user';
   const time = formatChatTime(message.created_at);
+  const [viewerUri, setViewerUri] = useState<string | null>(null);
 
   return (
     <View style={[styles.row, isUser ? styles.rowUser : styles.rowAi]}>
@@ -35,13 +77,8 @@ export function ChatBubble({ message }: Props) {
         {/* Images */}
         {message.image_urls.length > 0 && (
           <View style={[styles.imageBubble, isUser ? styles.userBubble : styles.aiBubble]}>
-            {message.image_urls.map((url, i) => (
-              <Image
-                key={i}
-                source={{ uri: getMealPhotoUrl(url) }}
-                style={styles.photo}
-                resizeMode="cover"
-              />
+            {message.image_urls.map((path, i) => (
+              <MealPhoto key={i} path={path} onPress={setViewerUri} />
             ))}
           </View>
         )}
@@ -61,6 +98,26 @@ export function ChatBubble({ message }: Props) {
         {/* Time */}
         <Text style={[styles.time, isUser && styles.timeUser]}>{time}</Text>
       </View>
+
+      {/* Full-screen image viewer */}
+      <Modal visible={!!viewerUri} transparent animationType="fade">
+        <StatusBar barStyle="light-content" />
+        <View style={styles.modalBackdrop}>
+          <TouchableOpacity
+            style={styles.modalClose}
+            onPress={() => setViewerUri(null)}
+          >
+            <Ionicons name="close" size={28} color="#fff" />
+          </TouchableOpacity>
+          {viewerUri && (
+            <Image
+              source={{ uri: viewerUri }}
+              style={styles.modalImage}
+              resizeMode="contain"
+            />
+          )}
+        </View>
+      </Modal>
     </View>
   );
 }
@@ -125,9 +182,14 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   photo: {
-    width: MAX_BUBBLE_WIDTH - 4,
-    height: 200,
+    width: PHOTO_WIDTH,
+    height: PHOTO_HEIGHT,
     borderRadius: 14,
+  },
+  photoPlaceholder: {
+    backgroundColor: Colors.divider,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   text: {
     fontSize: 15,
@@ -146,5 +208,27 @@ const styles = StyleSheet.create({
   },
   timeUser: {
     textAlign: 'right',
+  },
+  modalBackdrop: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.92)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  modalClose: {
+    position: 'absolute',
+    top: 56,
+    right: 20,
+    zIndex: 10,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: 'rgba(255,255,255,0.15)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  modalImage: {
+    width: SCREEN_WIDTH,
+    height: SCREEN_HEIGHT * 0.75,
   },
 });

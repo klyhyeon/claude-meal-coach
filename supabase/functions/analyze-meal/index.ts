@@ -1,12 +1,15 @@
 // Supabase Edge Function: analyze-meal
 // 식단 사진/글을 Claude Haiku 4.5로 분석하여 피드백 제공
+// v5: base64 인코딩 수정 + 에러 처리 개선
 
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { encode as base64Encode } from "https://deno.land/std@0.168.0/encoding/base64.ts";
 
 const ANTHROPIC_API_KEY = Deno.env.get("ANTHROPIC_API_KEY")!;
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+const SUPABASE_ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY")!;
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -51,18 +54,40 @@ serve(async (req) => {
   }
 
   try {
+    // JWT 인증: Authorization 헤더에서 토큰 추출 후 사용자 확인
+    const authHeader = req.headers.get("Authorization");
+    if (!authHeader) {
+      return new Response(JSON.stringify({ error: "로그인이 필요합니다. 다시 로그인해주세요." }), {
+        status: 401,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    const authClient = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+      global: { headers: { Authorization: authHeader } },
+    });
+    const { data: { user }, error: authError } = await authClient.auth.getUser();
+
+    if (authError || !user) {
+      return new Response(JSON.stringify({ error: "인증이 만료되었습니다. 다시 로그인해주세요." }), {
+        status: 401,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
     const { message_id } = await req.json();
     const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
 
-    // 1. 사용자 메시지 조회
+    // 1. 사용자 메시지 조회 (본인 메시지만)
     const { data: userMsg, error: fetchError } = await supabase
       .from("chat_messages")
       .select("*")
       .eq("id", message_id)
+      .eq("user_id", user.id)
       .single();
 
     if (fetchError || !userMsg) {
-      return new Response(JSON.stringify({ error: "Message not found" }), {
+      return new Response(JSON.stringify({ error: "메시지를 찾을 수 없습니다. 다시 시도해주세요." }), {
         status: 404,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
@@ -71,17 +96,27 @@ serve(async (req) => {
     // 2. 이미지 다운로드 & base64 변환
     const imageContents: any[] = [];
     for (const photoPath of userMsg.image_urls || []) {
-      const { data: fileData, error: dlError } = await supabase.storage
-        .from("meal-photos")
-        .download(photoPath);
-      if (dlError || !fileData) continue;
+      try {
+        const { data: fileData, error: dlError } = await supabase.storage
+          .from("meal-photos")
+          .download(photoPath);
+        if (dlError || !fileData) {
+          console.error("Image download failed:", photoPath, dlError);
+          continue;
+        }
 
-      const buffer = await fileData.arrayBuffer();
-      const base64 = btoa(String.fromCharCode(...new Uint8Array(buffer)));
-      imageContents.push({
-        type: "image",
-        source: { type: "base64", media_type: "image/jpeg", data: base64 },
-      });
+        const buffer = await fileData.arrayBuffer();
+        const bytes = new Uint8Array(buffer);
+        const base64 = base64Encode(bytes);
+        console.log(`Image encoded: ${photoPath} (${bytes.length} bytes -> ${base64.length} chars base64)`);
+        imageContents.push({
+          type: "image",
+          source: { type: "base64", media_type: "image/jpeg", data: base64 },
+        });
+      } catch (imgErr) {
+        console.error("Image processing error:", photoPath, imgErr);
+        continue;
+      }
     }
 
     // 3. Claude API 호출
@@ -95,6 +130,19 @@ serve(async (req) => {
       },
     ];
 
+    const requestBody = {
+      model: "claude-haiku-4-5-20251001",
+      max_tokens: 1024,
+      system: SYSTEM_PROMPT,
+      messages: [{ role: "user", content: userContent }],
+    };
+
+    console.log("Claude API request:", JSON.stringify({
+      model: requestBody.model,
+      imageCount: imageContents.length,
+      textContent: userContent[userContent.length - 1].text?.substring(0, 100),
+    }));
+
     const claudeResponse = await fetch("https://api.anthropic.com/v1/messages", {
       method: "POST",
       headers: {
@@ -102,23 +150,31 @@ serve(async (req) => {
         "x-api-key": ANTHROPIC_API_KEY,
         "anthropic-version": "2023-06-01",
       },
-      body: JSON.stringify({
-        model: "claude-haiku-4-5-20250501",
-        max_tokens: 1024,
-        system: SYSTEM_PROMPT,
-        messages: [{ role: "user", content: userContent }],
-      }),
+      body: JSON.stringify(requestBody),
     });
 
     if (!claudeResponse.ok) {
-      const errText = await claudeResponse.text();
-      console.error("Claude API error:", errText);
-      throw new Error(`Claude API error: ${claudeResponse.status}`);
+      const errBody = await claudeResponse.text();
+      console.error("Claude API error:", claudeResponse.status, errBody);
+      let userMessage: string;
+      if (claudeResponse.status === 429) {
+        userMessage = "분석 요청이 많아 잠시 밀리고 있어요. 1분 후 다시 보내주세요.";
+      } else if (claudeResponse.status === 401 || claudeResponse.status === 403) {
+        userMessage = "AI 서비스 연결에 문제가 있습니다. 관리자에게 문의해주세요.";
+      } else if (claudeResponse.status >= 500) {
+        userMessage = "AI 서버가 일시적으로 불안정합니다. 잠시 후 다시 시도해주세요.";
+      } else {
+        userMessage = "식단 분석 중 문제가 발생했습니다. 다시 시도해주세요.";
+      }
+      throw new Error(userMessage);
     }
 
     const aiResult = await claudeResponse.json();
     const aiText = aiResult.content[0].text;
-    const feedback = JSON.parse(aiText);
+
+    // Claude가 JSON 블록으로 감쌀 수 있으므로 정리
+    const jsonStr = aiText.replace(/```json\n?/g, "").replace(/```\n?/g, "").trim();
+    const feedback = JSON.parse(jsonStr);
 
     // 4. AI 응답을 chat_messages에 저장
     const { data: aiMsg, error: insertError } = await supabase
@@ -132,7 +188,7 @@ serve(async (req) => {
       .select()
       .single();
 
-    if (insertError) throw insertError;
+    if (insertError) throw new Error("분석 결과 저장에 실패했습니다. 다시 시도해주세요.");
 
     return new Response(JSON.stringify(aiMsg), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -140,7 +196,7 @@ serve(async (req) => {
   } catch (error: any) {
     console.error("Edge function error:", error);
     return new Response(
-      JSON.stringify({ error: error.message || "분석 중 오류가 발생했습니다." }),
+      JSON.stringify({ error: error.message || "식단 분석 중 문제가 발생했습니다. 다시 시도해주세요." }),
       { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   }

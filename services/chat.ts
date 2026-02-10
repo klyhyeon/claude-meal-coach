@@ -1,6 +1,25 @@
 import { supabase } from './supabase';
 import { ChatMessage } from '@/types/chat';
 
+// Edge Function 호출 전 세션 유효성 확인 및 갱신. 만료 시 자동 로그아웃
+async function ensureFreshSession() {
+  const { data: { session } } = await supabase.auth.getSession();
+  if (!session) {
+    await supabase.auth.signOut({ scope: 'local' });
+    throw new Error('로그인이 필요합니다.');
+  }
+  // 토큰 만료 60초 전이면 선제적으로 갱신
+  const expiresAt = session.expires_at ?? 0;
+  if (expiresAt - Math.floor(Date.now() / 1000) < 60) {
+    const { error } = await supabase.auth.refreshSession();
+    if (error) {
+      // refresh token도 만료 → 로그아웃 처리
+      await supabase.auth.signOut({ scope: 'local' });
+      throw new Error('세션이 만료되었습니다. 다시 로그인해주세요.');
+    }
+  }
+}
+
 export async function getMessages(userId: string, limit = 50): Promise<ChatMessage[]> {
   const { data, error } = await supabase
     .from('chat_messages')
@@ -9,7 +28,7 @@ export async function getMessages(userId: string, limit = 50): Promise<ChatMessa
     .order('created_at', { ascending: true })
     .limit(limit);
 
-  if (error) throw error;
+  if (error) throw new Error('대화 내역을 불러오지 못했습니다.');
   return data as ChatMessage[];
 }
 
@@ -46,15 +65,34 @@ export async function sendMessage(
     .select()
     .single();
 
-  if (error) throw error;
+  if (error) throw new Error('메시지 전송에 실패했습니다. 네트워크 연결을 확인해주세요.');
   return data as ChatMessage;
 }
 
 export async function requestAnalysis(messageId: string): Promise<ChatMessage> {
+  // 만료된 JWT로 인한 401 방지
+  await ensureFreshSession();
+
   const { data, error } = await supabase.functions.invoke('analyze-meal', {
     body: { message_id: messageId },
   });
 
-  if (error) throw error;
+  if (error) {
+    console.error('requestAnalysis error:', error, 'data:', data);
+    // Edge Function이 반환한 에러 메시지 추출 (data 또는 error.context)
+    let detail: string | undefined;
+    const sources = [data, (error as any).context];
+    for (const src of sources) {
+      if (src && typeof src === 'object' && src.error) {
+        detail = src.error;
+        break;
+      }
+      if (typeof src === 'string') {
+        try { detail = JSON.parse(src).error; } catch {}
+        if (detail) break;
+      }
+    }
+    throw new Error(detail || '식단 분석에 실패했습니다. 다시 시도해주세요.');
+  }
   return data as ChatMessage;
 }

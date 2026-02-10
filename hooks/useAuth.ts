@@ -25,7 +25,8 @@ export function useAuth() {
   }, []);
 
   const signOut = useCallback(async () => {
-    const { error } = await supabase.auth.signOut();
+    // scope: 'local' - 만료된 JWT로 서버 로그아웃 실패하는 것 방지
+    const { error } = await supabase.auth.signOut({ scope: 'local' });
     if (error) throw error;
   }, []);
 

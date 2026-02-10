@@ -21,6 +21,7 @@ function Metric({ label, value, unit }: { label: string; value: number | null; u
 
 export function InBodyCard({ entry, onDelete }: Props) {
   const dateStr = format(new Date(entry.measured_date), 'M월 d일 (EEEE)', { locale: ko });
+  const timeStr = format(new Date(entry.created_at), 'HH:mm');
 
   const handleDelete = () => {
     Alert.alert('삭제', '이 기록을 삭제할까요?', [
@@ -32,7 +33,10 @@ export function InBodyCard({ entry, onDelete }: Props) {
   return (
     <View style={styles.card}>
       <View style={styles.header}>
-        <Text style={styles.date}>{dateStr}</Text>
+        <View>
+          <Text style={styles.date}>{dateStr}</Text>
+          <Text style={styles.time}>{timeStr}</Text>
+        </View>
         {onDelete && (
           <TouchableOpacity onPress={handleDelete}>
             <Text style={styles.deleteText}>삭제</Text>
@@ -69,6 +73,11 @@ const styles = StyleSheet.create({
     fontSize: 15,
     fontWeight: '600',
     color: Colors.text,
+  },
+  time: {
+    fontSize: 12,
+    color: Colors.textMuted,
+    marginTop: 1,
   },
   deleteText: {
     fontSize: 13,

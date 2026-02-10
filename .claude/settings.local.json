@@ -2,7 +2,13 @@
   "permissions": {
     "allow": [
       "Bash(git check-ignore:*)",
-      "Bash(gh auth status:*)"
+      "Bash(gh auth status:*)",
+      "Bash(xargs:*)",
+      "Bash(supabase --version:*)",
+      "Bash(supabase functions logs:*)",
+      "Bash(supabase functions list:*)",
+      "Bash(supabase:*)",
+      "Bash(curl:*)"
     ]
   }
 }

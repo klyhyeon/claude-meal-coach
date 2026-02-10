@@ -6,9 +6,12 @@ import {
   StyleSheet,
   Image,
   ScrollView,
+  Text,
   Alert,
   KeyboardAvoidingView,
   Platform,
+  Modal,
+  Pressable,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Colors } from '@/constants/Colors';
@@ -21,6 +24,7 @@ interface Props {
 
 export function ChatInput({ onSend, disabled }: Props) {
   const [text, setText] = useState('');
+  const [showAttachMenu, setShowAttachMenu] = useState(false);
   const { selectedImages, pickFromGallery, pickFromCamera, removeImage, clearImages } = useImagePicker();
   const inputRef = useRef<TextInput>(null);
 
@@ -34,11 +38,16 @@ export function ChatInput({ onSend, disabled }: Props) {
   };
 
   const handleAttach = () => {
-    Alert.alert('사진 추가', '어디서 가져올까요?', [
-      { text: '카메라', onPress: pickFromCamera },
-      { text: '앨범', onPress: pickFromGallery },
-      { text: '취소', style: 'cancel' },
-    ]);
+    if (Platform.OS === 'web') {
+      // 웹에서는 바로 갤러리(파일 선택) 열기
+      pickFromGallery();
+    } else {
+      Alert.alert('사진 추가', '어디서 가져올까요?', [
+        { text: '카메라', onPress: pickFromCamera },
+        { text: '앨범', onPress: pickFromGallery },
+        { text: '취소', style: 'cancel' },
+      ]);
+    }
   };
 
   const hasContent = text.trim().length > 0 || selectedImages.length > 0;
@@ -92,6 +101,12 @@ export function ChatInput({ onSend, disabled }: Props) {
             multiline
             maxLength={1000}
             editable={!disabled}
+            onKeyPress={(e: any) => {
+              if (Platform.OS === 'web' && e.nativeEvent.key === 'Enter' && !e.nativeEvent.shiftKey) {
+                e.preventDefault();
+                handleSend();
+              }
+            }}
           />
 
           <TouchableOpacity

@@ -8,6 +8,7 @@ export function useChat(userId: string | undefined) {
   const [loading, setLoading] = useState(true);
   const [sending, setSending] = useState(false);
   const [analyzing, setAnalyzing] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!userId) return;
@@ -39,11 +40,14 @@ export function useChat(userId: string | undefined) {
     }
   }, [userId, messages]);
 
+  const clearError = useCallback(() => setError(null), []);
+
   const sendMessage = useCallback(
     async (text: string, imageUris: string[]) => {
       if (!userId) return;
 
       setSending(true);
+      setError(null);
       try {
         // 1. Upload images
         const uploadedPaths: string[] = [];
@@ -61,13 +65,14 @@ export function useChat(userId: string | undefined) {
         setMessages((prev) => [...prev, userMsg]);
 
         // 3. Request AI analysis
-        setAnalyzing(true);
         setSending(false);
+        setAnalyzing(true);
 
         const aiMsg = await chatService.requestAnalysis(userMsg.id);
         setMessages((prev) => [...prev, aiMsg]);
-      } catch (e) {
+      } catch (e: any) {
         console.error('Failed to send message:', e);
+        setError(e.message || 'AI 분석에 실패했습니다. 다시 시도해주세요.');
       } finally {
         setSending(false);
         setAnalyzing(false);
@@ -81,6 +86,8 @@ export function useChat(userId: string | undefined) {
     loading,
     sending,
     analyzing,
+    error,
+    clearError,
     sendMessage,
     loadOlderMessages,
     refresh: loadMessages,

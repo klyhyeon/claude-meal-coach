@@ -4,6 +4,7 @@ import {
   FlatList,
   StyleSheet,
   Text,
+  TouchableOpacity,
   ActivityIndicator,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -21,7 +22,7 @@ import { formatDateHeader, isSameDay } from '@/utils/date';
 export default function ChatScreen() {
   const insets = useSafeAreaInsets();
   const { user } = useAuth();
-  const { messages, loading, sending, analyzing, sendMessage, loadOlderMessages } = useChat(user?.id);
+  const { messages, loading, sending, analyzing, error, clearError, sendMessage, loadOlderMessages } = useChat(user?.id);
   const flatListRef = useRef<FlatList>(null);
 
   const handleSend = useCallback(
@@ -101,6 +102,14 @@ export default function ChatScreen() {
         }
         ListFooterComponent={analyzing ? <TypingIndicator /> : null}
       />
+
+      {/* Error banner */}
+      {error && (
+        <TouchableOpacity style={styles.errorBanner} onPress={clearError}>
+          <Text style={styles.errorText}>{error}</Text>
+          <Ionicons name="close" size={16} color={Colors.error} />
+        </TouchableOpacity>
+      )}
 
       {/* Input */}
       <ChatInput onSend={handleSend} disabled={sending || analyzing} />
@@ -203,5 +212,21 @@ const styles = StyleSheet.create({
     color: Colors.textSecondary,
     textAlign: 'center',
     lineHeight: 22,
+  },
+  errorBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    backgroundColor: '#FEF2F2',
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    borderTopWidth: 0.5,
+    borderTopColor: '#FECACA',
+  },
+  errorText: {
+    flex: 1,
+    fontSize: 13,
+    color: Colors.error,
+    marginRight: 8,
   },
 });
