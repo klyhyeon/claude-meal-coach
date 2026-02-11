@@ -20,7 +20,7 @@ import { InBodyForm } from '@/components/inbody/InBodyForm';
 export default function InBodyScreen() {
   const insets = useSafeAreaInsets();
   const { user } = useAuth();
-  const { entries: rawEntries, loading, addEntry, deleteEntry } = useInBody(user?.id);
+  const { entries: rawEntries, loading, analyzing, addEntry, deleteEntry } = useInBody(user?.id);
   // 리스트: 오래된 순 → 최신순 (차트와 동일한 순서)
   const listEntries = [...rawEntries].reverse();
   const [showForm, setShowForm] = useState(false);
@@ -59,6 +59,14 @@ export default function InBodyScreen() {
           />
         </TouchableOpacity>
       </View>
+
+      {/* AI 분석 중 배너 */}
+      {analyzing && (
+        <View style={styles.analyzingBanner}>
+          <ActivityIndicator size="small" color={Colors.primary} />
+          <Text style={styles.analyzingText}>AI 코치가 인바디를 분석하고 있어요...</Text>
+        </View>
+      )}
 
       {showForm ? (
         <InBodyForm
@@ -137,5 +145,19 @@ const styles = StyleSheet.create({
     color: Colors.textSecondary,
     textAlign: 'center',
     lineHeight: 20,
+  },
+  analyzingBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: Colors.primaryLight + '15',
+    paddingVertical: 10,
+    paddingHorizontal: 16,
+    gap: 8,
+  },
+  analyzingText: {
+    fontSize: 13,
+    fontFamily: 'NotoSansKR_500Medium',
+    color: Colors.primary,
   },
 });

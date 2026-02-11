@@ -44,9 +44,10 @@ const SYSTEM_PROMPT = `당신은 전문 PT 트레이너이자 영양 코치입�
   "suggestions": ["구체적제안1", "구체적제안2"]
 }
 
-2) 사진 없이 텍스트만 보낸 경우 (질문, 후속 대화 등) → 일반 텍스트로 자연스럽게 대화
+2) 사진 없이 텍스트만 보낸 경우 (질문, 후속 대화, 인바디 기록 등) → 일반 텍스트로 자연스럽게 대화
   - 이전 식단 분석 결과를 참고하여 답변
   - 영양/운동/식단 관련 질문에 전문적으로 답변
+  - 인바디 기록이 오면 체성분 변화를 분석하고 코칭 (이전 기록 대비 변화, 식단과의 연관성 등)
   - JSON 형식 없이 일반 텍스트로 응답
 
 서식 규칙 (중요):
@@ -131,6 +132,29 @@ serve(async (req) => {
     // 현재 시각(KST) 정보를 시스템에 전달
     const nowKST = formatKST(new Date().toISOString());
 
+    // 최근 인바디 기록 조회 (최대 5개)
+    const { data: inbodyRows } = await supabase
+      .from("inbody_entries")
+      .select("weight_kg, muscle_mass_kg, body_fat_pct, bmi, basal_metabolic_rate, created_at")
+      .eq("user_id", user.id)
+      .order("created_at", { ascending: false })
+      .limit(5);
+
+    let inbodyContext = "";
+    if (inbodyRows && inbodyRows.length > 0) {
+      const lines = inbodyRows.reverse().map((r: any) => {
+        const date = formatKST(r.created_at);
+        const parts = [];
+        if (r.weight_kg) parts.push(`체중 ${r.weight_kg}kg`);
+        if (r.muscle_mass_kg) parts.push(`골격근량 ${r.muscle_mass_kg}kg`);
+        if (r.body_fat_pct) parts.push(`체지방률 ${r.body_fat_pct}%`);
+        if (r.bmi) parts.push(`BMI ${r.bmi}`);
+        if (r.basal_metabolic_rate) parts.push(`기초대사량 ${r.basal_metabolic_rate}kcal`);
+        return `[${date}] ${parts.join(" / ")}`;
+      });
+      inbodyContext = `\n\n사용자 최근 인바디 기록:\n${lines.join("\n")}`;
+    }
+
     // 대화 기록을 Claude messages 형식으로 변환 (시간순 정렬)
     // Claude API는 user/assistant가 반드시 교대해야 하므로 연속 동일 role은 병합
     const historyMessages: any[] = [];
@@ -203,7 +227,7 @@ serve(async (req) => {
       },
     ];
 
-    const systemWithTime = `${SYSTEM_PROMPT}\n\n현재 시각(KST): ${nowKST}`;
+    const systemWithTime = `${SYSTEM_PROMPT}\n\n현재 시각(KST): ${nowKST}${inbodyContext}`;
 
     const requestBody = {
       model: "claude-haiku-4-5-20251001",

@@ -9,6 +9,7 @@ import {
   NativeSyntheticEvent,
   NativeScrollEvent,
 } from 'react-native';
+import { useFocusEffect } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { Colors } from '@/constants/Colors';
@@ -24,9 +25,18 @@ import { formatDateHeader, isSameDay } from '@/utils/date';
 export default function ChatScreen() {
   const insets = useSafeAreaInsets();
   const { user } = useAuth();
-  const { messages, loading, sending, analyzing, error, clearError, sendMessage, loadOlderMessages } = useChat(user?.id);
+  const { messages, loading, sending, analyzing, error, clearError, sendMessage, loadOlderMessages, refresh } = useChat(user?.id);
   const flatListRef = useRef<FlatList>(null);
   const isNearBottom = useRef(true);
+
+  // 탭 전환 시 메시지 새로고침 (인바디 등 다른 탭에서 생성된 메시지 반영)
+  useFocusEffect(
+    useCallback(() => {
+      if (user?.id && !loading) {
+        refresh();
+      }
+    }, [user?.id, loading])
+  );
 
   const handleSend = useCallback(
     (text: string, images: string[]) => {

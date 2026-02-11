@@ -69,6 +69,28 @@ export async function sendMessage(
   return data as ChatMessage;
 }
 
+export async function sendInBodyUpdate(
+  userId: string,
+  entry: {
+    weight_kg?: number;
+    muscle_mass_kg?: number;
+    body_fat_pct?: number;
+    bmi?: number;
+    basal_metabolic_rate?: number;
+  }
+): Promise<{ userMsg: ChatMessage; aiMsg: ChatMessage }> {
+  const parts: string[] = ['[인바디 기록]'];
+  if (entry.weight_kg) parts.push(`체중 ${entry.weight_kg}kg`);
+  if (entry.muscle_mass_kg) parts.push(`골격근량 ${entry.muscle_mass_kg}kg`);
+  if (entry.body_fat_pct) parts.push(`체지방률 ${entry.body_fat_pct}%`);
+  if (entry.bmi) parts.push(`BMI ${entry.bmi}`);
+  if (entry.basal_metabolic_rate) parts.push(`기초대사량 ${entry.basal_metabolic_rate}kcal`);
+
+  const userMsg = await sendMessage(userId, parts.join(' / '));
+  const aiMsg = await requestAnalysis(userMsg.id);
+  return { userMsg, aiMsg };
+}
+
 export async function requestAnalysis(messageId: string): Promise<ChatMessage> {
   // 만료된 JWT로 인한 401 방지
   await ensureFreshSession();
