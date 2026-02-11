@@ -1,4 +1,4 @@
-import { useRef, useCallback } from 'react';
+import { useRef, useCallback, useEffect } from 'react';
 import {
   View,
   FlatList,
@@ -6,6 +6,8 @@ import {
   Text,
   TouchableOpacity,
   ActivityIndicator,
+  NativeSyntheticEvent,
+  NativeScrollEvent,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -24,14 +26,28 @@ export default function ChatScreen() {
   const { user } = useAuth();
   const { messages, loading, sending, analyzing, error, clearError, sendMessage, loadOlderMessages } = useChat(user?.id);
   const flatListRef = useRef<FlatList>(null);
+  const isNearBottom = useRef(true);
 
   const handleSend = useCallback(
     (text: string, images: string[]) => {
+      isNearBottom.current = true;
       sendMessage(text, images);
-      setTimeout(() => flatListRef.current?.scrollToEnd({ animated: true }), 100);
     },
     [sendMessage]
   );
+
+  // messages가 변경될 때 bottom 근처이면 스크롤
+  useEffect(() => {
+    if (isNearBottom.current && messages.length > 0) {
+      setTimeout(() => flatListRef.current?.scrollToEnd({ animated: true }), 100);
+    }
+  }, [messages.length]);
+
+  const handleScroll = useCallback((e: NativeSyntheticEvent<NativeScrollEvent>) => {
+    const { layoutMeasurement, contentOffset, contentSize } = e.nativeEvent;
+    const distanceFromBottom = contentSize.height - layoutMeasurement.height - contentOffset.y;
+    isNearBottom.current = distanceFromBottom < 150;
+  }, []);
 
   const renderItem = useCallback(
     ({ item, index }: { item: ChatMessage; index: number }) => {
@@ -86,9 +102,13 @@ export default function ChatScreen() {
         renderItem={renderItem}
         style={styles.messageList}
         contentContainerStyle={styles.messageListContent}
-        onContentSizeChange={() =>
-          flatListRef.current?.scrollToEnd({ animated: false })
-        }
+        onContentSizeChange={() => {
+          if (isNearBottom.current) {
+            flatListRef.current?.scrollToEnd({ animated: false });
+          }
+        }}
+        onScroll={handleScroll}
+        scrollEventThrottle={100}
         ListEmptyComponent={
           <View style={styles.emptyContainer}>
             <View style={styles.emptyIconBg}>
