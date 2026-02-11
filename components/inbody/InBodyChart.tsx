@@ -47,7 +47,7 @@ export function InBodyChart({ entries }: Props) {
   const fatMax = Math.max(...fats);
   const fatPadded = fatMax + (fatMax - Math.min(...fats)) * 0.25 || fatMax + 2;
   const displayLabels =
-    labels.length > 6 ? labels.filter((_, i) => i % 2 === 0) : labels;
+    labels.length > 6 ? labels.map((l, i) => (i % 2 === 0 ? l : '')) : labels;
 
   const baseChartConfig = {
     backgroundColor: Colors.card,

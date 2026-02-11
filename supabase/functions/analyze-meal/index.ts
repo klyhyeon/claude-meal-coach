@@ -132,28 +132,36 @@ serve(async (req) => {
     const nowKST = formatKST(new Date().toISOString());
 
     // 대화 기록을 Claude messages 형식으로 변환 (시간순 정렬)
+    // Claude API는 user/assistant가 반드시 교대해야 하므로 연속 동일 role은 병합
     const historyMessages: any[] = [];
     for (const row of (historyRows || []).reverse()) {
+      let text = "";
       if (row.role === "user") {
-        // 과거 유저 메시지: 텍스트 + 시간 (이미지 재전송은 비용 과다)
         const time = formatKST(row.created_at);
-        const text = row.content || "(사진 전송)";
+        const msg = row.content || "(사진 전송)";
         const imageNote = row.image_urls?.length > 0 ? ` [사진 ${row.image_urls.length}장 첨부]` : "";
-        historyMessages.push({ role: "user", content: `[${time}] ${text}${imageNote}` });
+        text = `[${time}] ${msg}${imageNote}`;
       } else if (row.role === "assistant") {
-        // 과거 AI 응답: feedback JSON이 있으면 요약, 없으면 텍스트
         if (row.feedback) {
           const f = row.feedback;
-          const summary = [
+          text = [
             f.message,
             f.identified_foods?.length ? `분석 음식: ${f.identified_foods.join(", ")}` : "",
             f.estimated_calories ? `추정 칼로리: ${f.estimated_calories}kcal` : "",
             f.score ? `점수: ${f.score}/10` : "",
           ].filter(Boolean).join("\n");
-          historyMessages.push({ role: "assistant", content: summary });
         } else {
-          historyMessages.push({ role: "assistant", content: row.content || "" });
+          text = row.content || "";
         }
+      }
+      if (!text) continue;
+
+      // 이전 메시지와 같은 role이면 병합 (Claude API alternating role 요구사항)
+      const last = historyMessages[historyMessages.length - 1];
+      if (last && last.role === row.role) {
+        last.content += "\n" + text;
+      } else {
+        historyMessages.push({ role: row.role, content: text });
       }
     }
 
