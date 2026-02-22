@@ -24,11 +24,16 @@ export function useAuth() {
     if (error) throw error;
   }, []);
 
+  const signUp = useCallback(async (email: string, password: string) => {
+    const { error } = await supabase.auth.signUp({ email, password });
+    if (error) throw error;
+  }, []);
+
   const signOut = useCallback(async () => {
     // scope: 'local' - 만료된 JWT로 서버 로그아웃 실패하는 것 방지
     const { error } = await supabase.auth.signOut({ scope: 'local' });
     if (error) throw error;
   }, []);
 
-  return { session, loading, signIn, signOut, user: session?.user ?? null };
+  return { session, loading, signIn, signUp, signOut, user: session?.user ?? null };
 }

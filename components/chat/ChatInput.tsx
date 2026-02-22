@@ -55,7 +55,7 @@ export function ChatInput({ onSend, disabled }: Props) {
   return (
     <KeyboardAvoidingView
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      keyboardVerticalOffset={90}
+      keyboardVerticalOffset={0}
     >
       <View style={styles.container}>
         {/* Selected images preview */}
@@ -83,6 +83,7 @@ export function ChatInput({ onSend, disabled }: Props) {
             style={styles.attachButton}
             disabled={disabled}
             hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+            activeOpacity={0.6}
           >
             <Ionicons
               name="add-circle"
@@ -101,8 +102,8 @@ export function ChatInput({ onSend, disabled }: Props) {
             multiline
             maxLength={1000}
             editable={!disabled}
-            onKeyPress={(e: any) => {
-              if (Platform.OS === 'web' && e.nativeEvent.key === 'Enter' && !e.nativeEvent.shiftKey) {
+            onKeyPress={(e) => {
+              if (Platform.OS === 'web' && e.nativeEvent.key === 'Enter' && !(e.nativeEvent as unknown as KeyboardEvent).shiftKey) {
                 e.preventDefault();
                 handleSend();
               }
@@ -114,10 +115,11 @@ export function ChatInput({ onSend, disabled }: Props) {
             style={[styles.sendButton, hasContent && !disabled && styles.sendButtonActive]}
             disabled={!hasContent || disabled}
             hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
+            activeOpacity={0.7}
           >
             <Ionicons
               name="arrow-up"
-              size={20}
+              size={18}
               color={hasContent && !disabled ? '#FFFFFF' : Colors.textMuted}
             />
           </TouchableOpacity>
@@ -130,11 +132,12 @@ export function ChatInput({ onSend, disabled }: Props) {
 const styles = StyleSheet.create({
   container: {
     backgroundColor: Colors.inputBackground,
-    borderTopWidth: 0.5,
+    borderTopWidth: 1,
     borderTopColor: Colors.inputBorder,
+    ...Colors.shadow.light,
   },
   imagePreview: {
-    paddingHorizontal: 12,
+    paddingHorizontal: 14,
     paddingTop: 12,
     paddingBottom: 4,
   },
@@ -145,7 +148,7 @@ const styles = StyleSheet.create({
   previewImage: {
     width: 68,
     height: 68,
-    borderRadius: 10,
+    borderRadius: 12,
   },
   removeButton: {
     position: 'absolute',
@@ -157,9 +160,9 @@ const styles = StyleSheet.create({
   inputBar: {
     flexDirection: 'row',
     alignItems: 'flex-end',
-    paddingHorizontal: 8,
+    paddingHorizontal: 10,
     paddingVertical: 8,
-    gap: 4,
+    gap: 6,
   },
   attachButton: {
     width: 44,
@@ -170,11 +173,12 @@ const styles = StyleSheet.create({
   textInput: {
     flex: 1,
     backgroundColor: Colors.inputFieldBg,
-    borderRadius: 20,
+    borderRadius: 22,
     paddingHorizontal: 16,
-    paddingTop: 10,
-    paddingBottom: 10,
+    paddingTop: 11,
+    paddingBottom: 11,
     fontSize: 15,
+    fontFamily: 'NotoSansKR_400Regular',
     color: Colors.text,
     maxHeight: 100,
     lineHeight: 20,
@@ -190,5 +194,6 @@ const styles = StyleSheet.create({
   },
   sendButtonActive: {
     backgroundColor: Colors.primary,
+    ...Colors.shadow.light,
   },
 });

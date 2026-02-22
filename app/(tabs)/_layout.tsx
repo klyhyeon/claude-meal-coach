@@ -1,5 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Tabs } from 'expo-router';
+import { Platform } from 'react-native';
 import { Colors } from '@/constants/Colors';
 
 export default function TabLayout() {
@@ -11,14 +12,16 @@ export default function TabLayout() {
         tabBarStyle: {
           backgroundColor: Colors.tabBar,
           borderTopColor: Colors.border,
-          borderTopWidth: 0.5,
-          paddingBottom: 4,
-          paddingTop: 4,
-          height: 52,
+          borderTopWidth: 0,
+          paddingTop: 6,
+          paddingBottom: Platform.OS === 'ios' ? 24 : 8,
+          height: Platform.OS === 'ios' ? 84 : 64,
+          ...Colors.shadow.medium,
         },
         tabBarLabelStyle: {
           fontSize: 11,
           fontFamily: 'NotoSansKR_600SemiBold',
+          marginTop: 2,
         },
         headerShown: false,
       }}
@@ -30,7 +33,7 @@ export default function TabLayout() {
           tabBarIcon: ({ color, focused }) => (
             <Ionicons
               name={focused ? 'chatbubbles' : 'chatbubbles-outline'}
-              size={22}
+              size={focused ? 24 : 22}
               color={color}
             />
           ),
@@ -43,7 +46,7 @@ export default function TabLayout() {
           tabBarIcon: ({ color, focused }) => (
             <Ionicons
               name={focused ? 'stats-chart' : 'stats-chart-outline'}
-              size={22}
+              size={focused ? 24 : 22}
               color={color}
             />
           ),
@@ -56,7 +59,7 @@ export default function TabLayout() {
           tabBarIcon: ({ color, focused }) => (
             <Ionicons
               name={focused ? 'person' : 'person-outline'}
-              size={22}
+              size={focused ? 24 : 22}
               color={color}
             />
           ),

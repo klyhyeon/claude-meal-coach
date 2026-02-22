@@ -54,7 +54,7 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'flex-end',
-    paddingHorizontal: 12,
+    paddingHorizontal: 14,
     marginVertical: 4,
   },
   avatarContainer: {
@@ -64,7 +64,7 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: Colors.primaryLight + '20',
+    backgroundColor: Colors.primarySoft,
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -74,8 +74,8 @@ const styles = StyleSheet.create({
   bubble: {
     flexDirection: 'row',
     backgroundColor: Colors.aiBubble,
-    borderRadius: 18,
-    borderBottomLeftRadius: 4,
+    borderRadius: 20,
+    borderBottomLeftRadius: 6,
     paddingHorizontal: 16,
     paddingVertical: 12,
     gap: 6,

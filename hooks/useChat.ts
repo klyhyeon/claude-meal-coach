@@ -1,7 +1,12 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { ChatMessage } from '@/types/chat';
 import * as chatService from '@/services/chat';
 import { uploadMealPhoto } from '@/services/storage';
+
+function getErrorMessage(e: unknown): string {
+  if (e instanceof Error) return e.message;
+  return 'AI 분석에 실패했습니다. 다시 시도해주세요.';
+}
 
 export function useChat(userId: string | undefined) {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -9,11 +14,8 @@ export function useChat(userId: string | undefined) {
   const [sending, setSending] = useState(false);
   const [analyzing, setAnalyzing] = useState(false);
   const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (!userId) return;
-    loadMessages();
-  }, [userId]);
+  const messagesRef = useRef(messages);
+  messagesRef.current = messages;
 
   const loadMessages = useCallback(async () => {
     if (!userId) return;
@@ -27,10 +29,15 @@ export function useChat(userId: string | undefined) {
     }
   }, [userId]);
 
+  useEffect(() => {
+    if (!userId) return;
+    loadMessages();
+  }, [userId, loadMessages]);
+
   const loadOlderMessages = useCallback(async () => {
-    if (!userId || messages.length === 0) return;
+    if (!userId || messagesRef.current.length === 0) return;
     try {
-      const oldest = messages[0].created_at;
+      const oldest = messagesRef.current[0].created_at;
       const older = await chatService.getOlderMessages(userId, oldest, 30);
       if (older.length > 0) {
         setMessages((prev) => [...older, ...prev]);
@@ -38,7 +45,7 @@ export function useChat(userId: string | undefined) {
     } catch (e) {
       console.error('Failed to load older messages:', e);
     }
-  }, [userId, messages]);
+  }, [userId]);
 
   const clearError = useCallback(() => setError(null), []);
 
@@ -70,9 +77,9 @@ export function useChat(userId: string | undefined) {
 
         const aiMsg = await chatService.requestAnalysis(userMsg.id);
         setMessages((prev) => [...prev, aiMsg]);
-      } catch (e: any) {
+      } catch (e: unknown) {
         console.error('Failed to send message:', e);
-        setError(e.message || 'AI 분석에 실패했습니다. 다시 시도해주세요.');
+        setError(getErrorMessage(e));
       } finally {
         setSending(false);
         setAnalyzing(false);

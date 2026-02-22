@@ -1,60 +1,87 @@
 export const Colors = {
   // Brand
-  primary: '#6C63FF',
-  primaryDark: '#5A52D5',
-  primaryLight: '#8B83FF',
-  accent: '#FF6B6B',
+  primary: '#5B4CDB',
+  primaryDark: '#4839B0',
+  primaryLight: '#7B6FE8',
+  primarySoft: '#EDE9FF',
+  accent: '#FF6161',
+  accentSoft: '#FFF0F0',
+
+  // Gradient endpoints (for LinearGradient or tinted backgrounds)
+  gradientStart: '#5B4CDB',
+  gradientEnd: '#8B7BF7',
 
   // Chat
-  userBubble: '#6C63FF',
+  userBubble: '#5B4CDB',
   userBubbleText: '#FFFFFF',
-  aiBubble: '#F0F0F5',
-  aiBubbleText: '#1A1A2E',
-  chatBackground: '#F8F9FD',
+  aiBubble: '#F1F0F9',
+  aiBubbleText: '#1C1B2E',
+  chatBackground: '#F6F5FB',
 
   // Header
   headerBackground: '#FFFFFF',
-  headerText: '#1A1A2E',
-  headerBorder: '#EEEEF2',
+  headerText: '#1C1B2E',
+  headerBorder: '#ECEAF5',
 
   // Input
   inputBackground: '#FFFFFF',
-  inputFieldBg: '#F0F0F5',
-  inputBorder: '#EEEEF2',
+  inputFieldBg: '#F3F2FA',
+  inputBorder: '#ECEAF5',
 
   // Tab
   tabBar: '#FFFFFF',
-  tabBarActive: '#6C63FF',
-  tabBarInactive: '#B0B0C0',
+  tabBarActive: '#5B4CDB',
+  tabBarInactive: '#B3B0C8',
 
   // Text
-  text: '#1A1A2E',
-  textSecondary: '#6E6E80',
-  textMuted: '#A0A0B0',
+  text: '#1C1B2E',
+  textSecondary: '#65647A',
+  textMuted: '#9C9AB0',
 
   // General
-  background: '#F8F9FD',
+  background: '#F6F5FB',
   card: '#FFFFFF',
-  border: '#EEEEF2',
-  divider: '#F0F0F5',
+  border: '#ECEAF5',
+  divider: '#F1F0F9',
 
   // Status
-  success: '#22C55E',
-  warning: '#F59E0B',
-  error: '#EF4444',
+  success: '#16B364',
+  successSoft: '#E8FAF0',
+  warning: '#E5930B',
+  warningSoft: '#FFF7E6',
+  error: '#E5484D',
+  errorSoft: '#FEF0F1',
 
   // Score
   score: {
-    high: '#22C55E',
-    medium: '#F59E0B',
-    low: '#EF4444',
+    high: '#16B364',
+    medium: '#E5930B',
+    low: '#E5484D',
   },
 
   // Nutrition bar colors
   nutrition: {
-    carbs: '#F59E0B',
-    protein: '#6C63FF',
-    fat: '#EF4444',
-    fiber: '#22C55E',
+    carbs: '#E5930B',
+    protein: '#5B4CDB',
+    fat: '#E5484D',
+    fiber: '#16B364',
+  },
+
+  // Shadows (for use with shadow* style props)
+  shadow: {
+    light: {
+      shadowColor: '#1C1B2E',
+      shadowOffset: { width: 0, height: 2 },
+      shadowOpacity: 0.06,
+      shadowRadius: 8,
+      elevation: 2,
+    },
+    medium: {
+      shadowColor: '#1C1B2E',
+      shadowOffset: { width: 0, height: 4 },
+      shadowOpacity: 0.1,
+      shadowRadius: 16,
+      elevation: 4,
+    },
   },
 };

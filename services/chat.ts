@@ -1,3 +1,4 @@
+import { FunctionsHttpError } from '@supabase/supabase-js';
 import { supabase } from './supabase';
 import { ChatMessage } from '@/types/chat';
 
@@ -80,11 +81,11 @@ export async function sendInBodyUpdate(
   }
 ): Promise<{ userMsg: ChatMessage; aiMsg: ChatMessage }> {
   const parts: string[] = ['[인바디 기록]'];
-  if (entry.weight_kg) parts.push(`체중 ${entry.weight_kg}kg`);
-  if (entry.muscle_mass_kg) parts.push(`골격근량 ${entry.muscle_mass_kg}kg`);
-  if (entry.body_fat_pct) parts.push(`체지방률 ${entry.body_fat_pct}%`);
-  if (entry.bmi) parts.push(`BMI ${entry.bmi}`);
-  if (entry.basal_metabolic_rate) parts.push(`기초대사량 ${entry.basal_metabolic_rate}kcal`);
+  if (entry.weight_kg != null) parts.push(`체중 ${entry.weight_kg}kg`);
+  if (entry.muscle_mass_kg != null) parts.push(`골격근량 ${entry.muscle_mass_kg}kg`);
+  if (entry.body_fat_pct != null) parts.push(`체지방률 ${entry.body_fat_pct}%`);
+  if (entry.bmi != null) parts.push(`BMI ${entry.bmi}`);
+  if (entry.basal_metabolic_rate != null) parts.push(`기초대사량 ${entry.basal_metabolic_rate}kcal`);
 
   const userMsg = await sendMessage(userId, parts.join(' / '));
   const aiMsg = await requestAnalysis(userMsg.id);
@@ -100,19 +101,27 @@ export async function requestAnalysis(messageId: string): Promise<ChatMessage> {
   });
 
   if (error) {
-    console.error('requestAnalysis error:', error, 'data:', data);
-    // Edge Function이 반환한 에러 메시지 추출 (data 또는 error.context)
+    // Edge Function 에러 상세 추출 시도
     let detail: string | undefined;
-    const sources = [data, (error as any).context];
-    for (const src of sources) {
-      if (src && typeof src === 'object' && src.error) {
-        detail = src.error;
-        break;
+    try {
+      if (error instanceof FunctionsHttpError) {
+        const body = await error.context.json();
+        detail = body?.error;
+        console.error('requestAnalysis error body:', body);
+      } else {
+        // FunctionsRelayError 등 기타 에러
+        const sources = [data, error.context];
+        for (const src of sources) {
+          if (src && typeof src === 'object' && 'error' in src) {
+            detail = (src as { error: string }).error;
+            break;
+          }
+          if (typeof src === 'string') { try { detail = JSON.parse(src).error; } catch {} }
+          if (detail) break;
+        }
       }
-      if (typeof src === 'string') {
-        try { detail = JSON.parse(src).error; } catch {}
-        if (detail) break;
-      }
+    } catch (parseErr) {
+      console.error('requestAnalysis error (unparsed):', error, 'data:', data);
     }
     throw new Error(detail || '식단 분석에 실패했습니다. 다시 시도해주세요.');
   }

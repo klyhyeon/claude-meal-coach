@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Colors } from '@/constants/Colors';
@@ -33,7 +34,7 @@ function NutritionBar({ label, value, max, color }: { label: string; value: numb
   );
 }
 
-export function ChatFeedbackCard({ feedback }: Props) {
+export const ChatFeedbackCard = memo(function ChatFeedbackCard({ feedback }: Props) {
   const { nutrition } = feedback;
   const scoreColor = getScoreColor(feedback.score);
 
@@ -42,10 +43,12 @@ export function ChatFeedbackCard({ feedback }: Props) {
       {/* Header */}
       <View style={styles.header}>
         <View style={styles.headerLeft}>
-          <Ionicons name="nutrition" size={18} color={Colors.primary} />
+          <View style={styles.headerIconBg}>
+            <Ionicons name="nutrition" size={16} color={Colors.primary} />
+          </View>
           <Text style={styles.headerTitle}>식단 분석</Text>
         </View>
-        <View style={[styles.scoreBadge, { backgroundColor: scoreColor + '18' }]}>
+        <View style={[styles.scoreBadge, { backgroundColor: scoreColor + '14' }]}>
           <Text style={styles.scoreEmoji}>{getScoreEmoji(feedback.score)}</Text>
           <Text style={[styles.scoreText, { color: scoreColor }]}>{feedback.score}/10</Text>
         </View>
@@ -76,7 +79,9 @@ export function ChatFeedbackCard({ feedback }: Props) {
         <View style={styles.section}>
           {feedback.strengths.map((s, i) => (
             <View key={i} style={styles.pointRow}>
-              <Ionicons name="checkmark-circle" size={16} color={Colors.success} />
+              <View style={styles.pointIconBg}>
+                <Ionicons name="checkmark" size={12} color={Colors.success} />
+              </View>
               <Text style={styles.pointText}>{s}</Text>
             </View>
           ))}
@@ -86,7 +91,9 @@ export function ChatFeedbackCard({ feedback }: Props) {
         <View style={styles.section}>
           {feedback.suggestions.map((s, i) => (
             <View key={i} style={styles.pointRow}>
-              <Ionicons name="bulb" size={16} color={Colors.warning} />
+              <View style={[styles.pointIconBg, { backgroundColor: Colors.warningSoft }]}>
+                <Ionicons name="bulb" size={12} color={Colors.warning} />
+              </View>
               <Text style={styles.pointText}>{s}</Text>
             </View>
           ))}
@@ -105,33 +112,37 @@ export function ChatFeedbackCard({ feedback }: Props) {
       )}
     </View>
   );
-}
+});
 
 const styles = StyleSheet.create({
   card: {
     backgroundColor: '#FFFFFF',
-    borderRadius: 18,
-    padding: 16,
+    borderRadius: 20,
+    padding: 18,
     marginBottom: 4,
     borderWidth: 1,
     borderColor: Colors.border,
     width: '100%',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.04,
-    shadowRadius: 4,
-    elevation: 1,
+    ...Colors.shadow.light,
   },
   header: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 10,
+    marginBottom: 12,
   },
   headerLeft: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    gap: 8,
+  },
+  headerIconBg: {
+    width: 28,
+    height: 28,
+    borderRadius: 8,
+    backgroundColor: Colors.primarySoft,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   headerTitle: {
     fontSize: 15,
@@ -158,24 +169,25 @@ const styles = StyleSheet.create({
     fontFamily: 'NotoSansKR_400Regular',
     lineHeight: 21,
     color: Colors.text,
-    marginBottom: 12,
+    marginBottom: 14,
   },
   calorieRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingVertical: 10,
-    borderTopWidth: 1,
-    borderTopColor: Colors.divider,
+    backgroundColor: Colors.accentSoft,
+    borderRadius: 12,
+    paddingVertical: 12,
+    paddingHorizontal: 14,
   },
   calorieLeft: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
+    gap: 6,
   },
   calorieLabel: {
     fontSize: 13,
-    fontFamily: 'NotoSansKR_400Regular',
+    fontFamily: 'NotoSansKR_500Medium',
     color: Colors.textSecondary,
   },
   calorieValue: {
@@ -184,20 +196,29 @@ const styles = StyleSheet.create({
     color: Colors.text,
   },
   nutritionSection: {
-    marginTop: 8,
+    marginTop: 14,
     marginBottom: 4,
   },
   section: {
-    marginTop: 8,
-    paddingTop: 10,
+    marginTop: 10,
+    paddingTop: 12,
     borderTopWidth: 1,
     borderTopColor: Colors.divider,
-    gap: 6,
+    gap: 8,
   },
   pointRow: {
     flexDirection: 'row',
     alignItems: 'flex-start',
     gap: 8,
+  },
+  pointIconBg: {
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+    backgroundColor: Colors.successSoft,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginTop: 0,
   },
   pointText: {
     flex: 1,
@@ -209,17 +230,17 @@ const styles = StyleSheet.create({
   foodsRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    marginTop: 10,
-    paddingTop: 10,
+    marginTop: 12,
+    paddingTop: 12,
     borderTopWidth: 1,
     borderTopColor: Colors.divider,
     gap: 6,
   },
   foodTag: {
-    backgroundColor: Colors.primaryLight + '15',
-    borderRadius: 12,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
+    backgroundColor: Colors.primarySoft,
+    borderRadius: 20,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
   },
   foodTagText: {
     fontSize: 12,
@@ -232,7 +253,7 @@ const barStyles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 6,
+    marginBottom: 8,
   },
   label: {
     width: 56,
@@ -242,15 +263,15 @@ const barStyles = StyleSheet.create({
   },
   track: {
     flex: 1,
-    height: 6,
+    height: 8,
     backgroundColor: Colors.divider,
-    borderRadius: 3,
+    borderRadius: 4,
     marginHorizontal: 8,
     overflow: 'hidden',
   },
   fill: {
     height: '100%',
-    borderRadius: 3,
+    borderRadius: 4,
   },
   value: {
     width: 40,

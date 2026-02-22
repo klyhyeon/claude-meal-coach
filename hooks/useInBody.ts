@@ -8,11 +8,6 @@ export function useInBody(userId: string | undefined) {
   const [loading, setLoading] = useState(true);
   const [analyzing, setAnalyzing] = useState(false);
 
-  useEffect(() => {
-    if (!userId) return;
-    loadEntries();
-  }, [userId]);
-
   const loadEntries = useCallback(async () => {
     if (!userId) return;
     try {
@@ -24,6 +19,11 @@ export function useInBody(userId: string | undefined) {
       setLoading(false);
     }
   }, [userId]);
+
+  useEffect(() => {
+    if (!userId) return;
+    loadEntries();
+  }, [userId, loadEntries]);
 
   const addEntry = useCallback(
     async (entry: Parameters<typeof inbodyService.addInBodyEntry>[1]) => {

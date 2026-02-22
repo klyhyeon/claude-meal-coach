@@ -10,11 +10,9 @@ async function uriToBytes(uri: string): Promise<Uint8Array> {
     return new Uint8Array(arrayBuffer);
   }
 
-  const FileSystem = await import('expo-file-system');
-  const base64 = await FileSystem.readAsStringAsync(uri, {
-    encoding: FileSystem.EncodingType.Base64,
-  });
-  return decode(base64);
+  const { File } = await import('expo-file-system');
+  const file = new File(uri);
+  return await file.bytes();
 }
 
 export async function uploadMealPhoto(userId: string, uri: string): Promise<string> {
@@ -67,11 +65,3 @@ export async function getInBodyPhotoUrl(path: string): Promise<string> {
   return data.signedUrl;
 }
 
-function decode(base64: string): Uint8Array {
-  const binaryString = atob(base64);
-  const bytes = new Uint8Array(binaryString.length);
-  for (let i = 0; i < binaryString.length; i++) {
-    bytes[i] = binaryString.charCodeAt(i);
-  }
-  return bytes;
-}

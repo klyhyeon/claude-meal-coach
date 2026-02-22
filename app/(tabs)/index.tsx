@@ -28,6 +28,7 @@ export default function ChatScreen() {
   const { messages, loading, sending, analyzing, error, clearError, sendMessage, loadOlderMessages, refresh } = useChat(user?.id);
   const flatListRef = useRef<FlatList>(null);
   const isNearBottom = useRef(true);
+  const isInitialLoad = useRef(true);
 
   // 탭 전환 시 메시지 새로고침 (인바디 등 다른 탭에서 생성된 메시지 반영)
   useFocusEffect(
@@ -113,8 +114,9 @@ export default function ChatScreen() {
         style={styles.messageList}
         contentContainerStyle={styles.messageListContent}
         onContentSizeChange={() => {
-          if (isNearBottom.current) {
-            flatListRef.current?.scrollToEnd({ animated: false });
+          if (isInitialLoad.current || isNearBottom.current) {
+            flatListRef.current?.scrollToEnd({ animated: !isInitialLoad.current });
+            isInitialLoad.current = false;
           }
         }}
         onScroll={handleScroll}
@@ -136,6 +138,7 @@ export default function ChatScreen() {
       {/* Error banner */}
       {error && (
         <TouchableOpacity style={styles.errorBanner} onPress={clearError}>
+          <Ionicons name="alert-circle" size={16} color={Colors.error} style={{ marginRight: 8 }} />
           <Text style={styles.errorText}>{error}</Text>
           <Ionicons name="close" size={16} color={Colors.error} />
         </TouchableOpacity>
@@ -160,31 +163,27 @@ const styles = StyleSheet.create({
   },
   header: {
     backgroundColor: Colors.headerBackground,
-    paddingVertical: 12,
+    paddingVertical: 14,
     paddingHorizontal: 16,
-    borderBottomWidth: 0.5,
+    borderBottomWidth: 1,
     borderBottomColor: Colors.headerBorder,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.04,
-    shadowRadius: 2,
-    elevation: 1,
+    ...Colors.shadow.light,
   },
   headerContent: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
+    gap: 12,
   },
   headerAvatarBg: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    backgroundColor: Colors.primaryLight + '20',
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: Colors.primarySoft,
     justifyContent: 'center',
     alignItems: 'center',
   },
   headerEmoji: {
-    fontSize: 20,
+    fontSize: 22,
   },
   headerTitle: {
     fontSize: 16,
@@ -201,20 +200,20 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   messageListContent: {
-    paddingVertical: 8,
+    paddingVertical: 10,
   },
   dateHeader: {
     alignItems: 'center',
-    marginVertical: 12,
+    marginVertical: 14,
   },
   dateHeaderText: {
-    backgroundColor: 'rgba(0,0,0,0.08)',
-    color: Colors.textSecondary,
+    backgroundColor: Colors.primarySoft,
+    color: Colors.primaryDark,
     fontSize: 12,
     fontFamily: 'NotoSansKR_500Medium',
-    paddingHorizontal: 12,
-    paddingVertical: 4,
-    borderRadius: 10,
+    paddingHorizontal: 14,
+    paddingVertical: 5,
+    borderRadius: 12,
     overflow: 'hidden',
   },
   emptyContainer: {
@@ -224,16 +223,16 @@ const styles = StyleSheet.create({
     paddingTop: 120,
   },
   emptyIconBg: {
-    width: 72,
-    height: 72,
-    borderRadius: 36,
-    backgroundColor: Colors.primaryLight + '15',
+    width: 76,
+    height: 76,
+    borderRadius: 38,
+    backgroundColor: Colors.primarySoft,
     justifyContent: 'center',
     alignItems: 'center',
-    marginBottom: 16,
+    marginBottom: 20,
   },
   emptyTitle: {
-    fontSize: 20,
+    fontSize: 22,
     fontFamily: 'NotoSansKR_700Bold',
     color: Colors.text,
     marginBottom: 8,
@@ -243,21 +242,21 @@ const styles = StyleSheet.create({
     fontFamily: 'NotoSansKR_400Regular',
     color: Colors.textSecondary,
     textAlign: 'center',
-    lineHeight: 22,
+    lineHeight: 23,
   },
   errorBanner: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    backgroundColor: '#FEF2F2',
+    backgroundColor: Colors.errorSoft,
     paddingHorizontal: 16,
     paddingVertical: 10,
-    borderTopWidth: 0.5,
+    borderTopWidth: 1,
     borderTopColor: '#FECACA',
   },
   errorText: {
     flex: 1,
     fontSize: 13,
+    fontFamily: 'NotoSansKR_400Regular',
     color: Colors.error,
     marginRight: 8,
   },
